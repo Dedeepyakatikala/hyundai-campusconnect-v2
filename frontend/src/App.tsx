@@ -139,6 +139,9 @@ function Dashboard() {
     ['HR Passed', summary.hr_pass], ['Selected Candidates', summary.selected], ['Rejected', summary.rejected], ['Pending Evaluations', summary.pending]
   ]
   return <><PageHeader title="Recruitment Dashboard" subtitle="Live overview of all recruitment activity"/>
+    {summary.synthetic_sample_data && <div role="alert" className="mb-5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <strong>Synthetic sample data.</strong> Names, applications, scores, and hiring outcomes are fictional and are not real vacancies or hiring decisions.
+    </div>}
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
       {cards.map(([label, value]) => <div className="card p-4" key={String(label)}><div className="text-2xl font-bold text-navy">{value ?? 0}</div><div className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">{label}</div></div>)}
     </div>

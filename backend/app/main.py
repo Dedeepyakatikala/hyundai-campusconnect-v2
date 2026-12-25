@@ -50,7 +50,7 @@ ensure_drive_eligibility_columns()
 
 JWT_SECRET = os.getenv("JWT_SECRET", "development-only-secret-change-before-production")
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
-TOKEN_MINUTES = int(os.getenv("ACCESS_TOKEN_MINUTES", "480"))
+TOKEN_MINUTES = int(os.getenv("ACCESS_TOKEN_MINUTES", "10080"))
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 bearer = HTTPBearer(auto_error=False)
 
@@ -1256,7 +1256,11 @@ def dashboard(drive_id: str = "", college_id: str = "", branch: str = "",
                                   .where(Student.id.in_(select(Application.student_id).where(selected_filter)))) or 0
     filtered_students = db.scalar(select(func.count(func.distinct(Application.student_id))).where(selected_filter)) or 0
     filtered_drives = db.scalar(select(func.count(func.distinct(Application.drive_id))).where(selected_filter)) or 0
-    return {"drives": filtered_drives if any((drive_id, college_id, branch, graduation_year, stage)) else db.query(RecruitmentDrive).count(),
+    has_sample_data = db.scalar(
+        select(Student.id).where(Student.student_code.like("DEMO-STU-%")).limit(1)
+    ) is not None
+    return {"synthetic_sample_data": has_sample_data,
+            "drives": filtered_drives if any((drive_id, college_id, branch, graduation_year, stage)) else db.query(RecruitmentDrive).count(),
             "colleges": filtered_colleges if any((drive_id, college_id, branch, graduation_year, stage)) else db.query(College).count(),
             "students": db.query(Student).count() if not any((drive_id, college_id, branch, graduation_year, stage)) else filtered_students,
             "applicants": total_apps, "online_pass": round_passes["ONLINE"],

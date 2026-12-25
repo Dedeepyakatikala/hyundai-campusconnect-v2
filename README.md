@@ -29,7 +29,7 @@ npm install
 npm run dev
 ```
 
-Development login: `superadmin@example.com` / `Campus@2027!`. This is development-only fictional seed data and must not be used in production.
+Development login: `superadmin@example.com` / `Campus@2027!`. The development seed creates clearly marked synthetic records: 40 colleges, 40 drives, 50 students, 200 applications, 200 online-test results, 160 technical evaluations, 120 HR evaluations, and 45 selected applications. Candidate emails use the reserved `.test` domain, IDs start with `DEMO-`, and the dashboard displays a synthetic-data warning. Names and outcomes are fictional; do not use this dataset for real hiring or in production.
 
 ## Try the recruitment workflow
 
@@ -102,7 +102,7 @@ Backend:
 - `DATABASE_URL`: hosted PostgreSQL connection string.
 - `JWT_SECRET`: cryptographically random secret.
 - `JWT_ALGORITHM`: `HS256`.
-- `ACCESS_TOKEN_MINUTES`: token lifetime.
+- `ACCESS_TOKEN_MINUTES`: token lifetime in minutes (default `10080`, or 7 days).
 - `CORS_ORIGINS`: comma-separated frontend origins.
 - `ENVIRONMENT`: `development` or `production`.
 - `ADMIN_EMAIL`: initial production administrator email.

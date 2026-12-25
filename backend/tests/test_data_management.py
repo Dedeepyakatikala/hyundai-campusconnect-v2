@@ -1,15 +1,20 @@
-from datetime import date
+from datetime import date, datetime, timedelta
 
 import pytest
 from fastapi import HTTPException
+from jose import jwt
 from sqlalchemy import select
 
 from app.main import (
     ApplicationCreate,
+    JWT_ALGORITHM,
+    JWT_SECRET,
     ResultUpdate,
     applications,
     colleges,
     create_application,
+    create_token,
+    dashboard,
     require_super_admin,
     round_candidates,
     selected,
@@ -41,6 +46,16 @@ def admin(db):
     db.add(user)
     db.flush()
     return user
+
+
+def test_new_jwt_expires_after_seven_days():
+    issued_before = datetime.utcnow()
+    token = create_token("test-user")
+    claims = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    expires_at = datetime.utcfromtimestamp(claims["exp"])
+
+    lifetime = expires_at - issued_before
+    assert timedelta(days=7) - timedelta(seconds=1) <= lifetime <= timedelta(days=7)
 
 
 def make_college(db, code="TEST"):
@@ -270,6 +285,17 @@ def test_selected_list_is_paginated_and_includes_round_scores(db, admin):
     assert page["total"] == 1
     assert page["items"][0]["student_code"] == student.student_code
     assert page["items"][0]["hr_score"] == 90
+
+
+def test_dashboard_marks_synthetic_sample_data(db, admin):
+    assert dashboard(db=db, _=admin)["synthetic_sample_data"] is False
+
+    college = make_college(db)
+    student = make_student(db, college)
+    student.student_code = "DEMO-STU-0001"
+    db.commit()
+
+    assert dashboard(db=db, _=admin)["synthetic_sample_data"] is True
 
 
 def test_super_admin_guard_rejects_other_roles():
